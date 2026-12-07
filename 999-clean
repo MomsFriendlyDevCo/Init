@@ -50,6 +50,22 @@ INIT rm-lazy --sudo --header "Clean Rustup downloads + temp files" "$HOME/.rustu
 INIT rm-lazy --sudo --header "Empty Trash" "$HOME/.local/share/Trash"
 INIT rm-lazy --sudo --header "Clean root user cache" /root/.cache
 
+
+CLAUDE_VERSIONS_DIR="$HOME/.local/share/claude/versions"
+if [ -d "$CLAUDE_VERSIONS_DIR" ]; then
+	INIT status "Clean old Claude versions"
+	# Keep both the active (symlinked) version and the newest installed version
+	CLAUDE_KEEP_ACTIVE=$(readlink -f "$HOME/.local/bin/claude" 2>/dev/null)
+	CLAUDE_KEEP_LATEST=$(ls -1 "$CLAUDE_VERSIONS_DIR" | sort -V | tail -n 1)
+	ls -1 "$CLAUDE_VERSIONS_DIR" | while read CLAUDE_VERSION; do
+		[ "$CLAUDE_VERSIONS_DIR/$CLAUDE_VERSION" == "$CLAUDE_KEEP_ACTIVE" ] && continue
+		[ "$CLAUDE_VERSION" == "$CLAUDE_KEEP_LATEST" ] && continue
+		echo "- Remove Claude version $CLAUDE_VERSION"
+		rm -rf "$CLAUDE_VERSIONS_DIR/$CLAUDE_VERSION"
+	done
+	INIT status-done
+fi
+
 if [ `INIT bin-available flatpak` == 1 ]; then
 	INIT status "Clean Flatpak unused packages"
 	sudo flatpak uninstall --unused -y
