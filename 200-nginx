@@ -3,7 +3,7 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/./common"
 
-NGINX_VERSION="1.31.9"
+NGINX_VERSION="1.31.11"
 
 INIT apt-install --lazy --header "Install LibModSecurity + ModSecurity-Nginx prerequisites" autoconf automake build-essential doxygen libcurl4-openssl-dev libpcre2-dev libssl-dev libtool libxml2-dev libyajl-dev pkg-config zlib1g-dev
 
