@@ -5,6 +5,7 @@
 #    - Create ~/src if its missing
 #    - Clone or update the repo (minimal depth)
 #    - Clone or update submodules (if any; minimal depth)
+#    - When updating, always defer to the remote - local changes, commits and untracked files are discarded (ignored files such as build output are kept)
 #
 # This script WILL NOT:
 #    - CD to the resulting directory - use `go-src [sub-dir]` after calling this to change to there
@@ -60,12 +61,19 @@ INIT go-src
 if [ -d "${ALIAS}" ]; then
 	INIT status "Updating ${ALIAS^} source"
 	cd "${ALIAS}"
-	git pull
+
+	# Defer to remote - discard any local changes / commits / untracked files
+	git fetch --depth=1 --force origin
+	UPSTREAM=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || echo 'origin/HEAD')
+	git reset --hard "${UPSTREAM}"
+	git clean -ffd
 
 	if [ -e '.gitmodules' ]; then
 		INIT status-done
 		INIT status "Updating ${ALIAS^} Submodules"
-		git submodule update --recursive
+		git submodule sync --recursive
+		git submodule foreach --recursive 'git reset --hard && git clean -ffd'
+		git submodule update --init --recursive --force --depth=1
 	fi
 else
 	INIT status "Cloning ${ALIAS^} source"
