@@ -9,7 +9,7 @@ INIT apt-install --lazy --header "Install LibModSecurity + ModSecurity-Nginx pre
 
 
 INIT status "Install LibModSecurity"
-INIT source-clone LibModSecurity 'https://github.com/owasp-modsecurity/ModSecurity'
+INIT source-clone --no-done LibModSecurity 'https://github.com/owasp-modsecurity/ModSecurity'
 INIT go-src LibModSecurity
 INIT tolerate make clean
 ./build.sh
@@ -20,7 +20,7 @@ INIT status-done
 
 
 INIT status "Install ModSecurity-Nginx"
-INIT source-clone ModSecurity-Nginx 'https://github.com/owasp-modsecurity/ModSecurity-nginx'
+INIT source-clone --no-done ModSecurity-Nginx 'https://github.com/owasp-modsecurity/ModSecurity-nginx'
 INIT status-done
 
 
@@ -83,7 +83,7 @@ else
 	INIT download 'https://raw.githubusercontent.com/owasp-modsecurity/ModSecurity/v3/master/unicode.mapping' 'unicode.mapping'
 	sudo sed -i 's/SecRuleEngine DetectionOnly/SecRuleEngine On/' modsecurity.conf
 
-	INIT source-clone crs 'https://github.com/coreruleset/coreruleset.git'
+	INIT source-clone --no-done crs 'https://github.com/coreruleset/coreruleset.git'
 	INIT go-src
 	INIT rm-lazy --sudo /etc/nginx/modsec/crs
 	sudo mkdir -p /etc/nginx/modsec/crs

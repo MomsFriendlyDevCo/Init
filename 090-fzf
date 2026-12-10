@@ -8,7 +8,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/./common"
 
 INIT status "Downloading + Building FZF"
-INIT source-clone fzf https://github.com/junegunn/fzf.git
+INIT source-clone --no-done fzf https://github.com/junegunn/fzf.git
 INIT go-src fzf
 
 ./install --key-bindings --completion --update-rc

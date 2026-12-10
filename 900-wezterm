@@ -4,7 +4,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/./common"
 
 INIT status "Download + Build Wezterm from source"
-INIT source-clone "wezterm" https://github.com/wez/wezterm.git
+INIT source-clone --no-done "wezterm" https://github.com/wez/wezterm.git
 INIT go-src wezterm
 INIT status-done
 

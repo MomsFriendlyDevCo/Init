@@ -14,7 +14,7 @@ INIT apt-install --lazy --header "Install Pre-requisites" \
 
 
 INIT status "Download + Build Mosh from source"
-INIT source-clone mosh https://github.com/mobile-shell/mosh
+INIT source-clone --no-done mosh https://github.com/mobile-shell/mosh
 INIT go-src mosh
 
 if [ -f Makefile ]; then

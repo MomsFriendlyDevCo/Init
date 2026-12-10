@@ -9,29 +9,70 @@
 # This script WILL NOT:
 #    - CD to the resulting directory - use `go-src [sub-dir]` after calling this to change to there
 #
-# Usage: ./utils/source-clone <alias> <git-url>
+# Usage: ./utils/source-clone [--no-done] <alias> <git-url>
+#
+# <alias>                  The directory name to use within ~/src
+#
+# <git-url>                The Git URL to clone from
+#
+# --no-done                Disable calling 'INIT status-done' after cloning / updating
 #
 # @example Clone the DTRX repo
 # ./utils/source-clone dtrx https://github.com/brettcs/dtrx.git
 
 source "$(dirname "${BASH_SOURCE[0]}")/../common"
 
+# Argument processing {{{
+ARG_DONE=1
+PARAMS=()
+while (( "$#" )); do
+	case "$1" in
+		--no-done)
+			ARG_DONE=0
+			shift
+			;;
+		--) # end argument parsing
+			shift
+			break
+			;;
+		-*|--*=) # unsupported flags
+			echo "Error: Unsupported flag $1" >&2
+			exit 1
+			;;
+		*) # preserve positional arguments
+			PARAMS+=("$1")
+			shift
+			;;
+	esac
+done
+PARAMS+=("$@")
+# }}}
+
+if [[ "${#PARAMS[@]}" != 2 ]]; then
+	INIT panic "Usage: INIT source-clone [--no-done] <alias> <git-url>"
+fi
+
+ALIAS="${PARAMS[0]}"
+URL="${PARAMS[1]}"
+
 INIT go-src
 
-if [ -d "$1" ]; then
-	INIT status "Updating ${1^} source"
-	cd "$1"
+if [ -d "${ALIAS}" ]; then
+	INIT status "Updating ${ALIAS^} source"
+	cd "${ALIAS}"
 	git pull
-	INIT status-done
 
 	if [ -e '.gitmodules' ]; then
-		INIT status "Updating ${1^} Submodules"
-		git submodule update --recursive
 		INIT status-done
+		INIT status "Updating ${ALIAS^} Submodules"
+		git submodule update --recursive
 	fi
 else
-	INIT status "Cloning ${1^} source"
-	git clone --recursive --depth=1 --shallow-submodules "$2" "$1"
-	cd "$1"
+	INIT status "Cloning ${ALIAS^} source"
+	git clone --recursive --depth=1 --shallow-submodules "${URL}" "${ALIAS}"
+	cd "${ALIAS}"
+fi
+
+if [[ "${ARG_DONE}" == '1' ]]; then
 	INIT status-done
 fi

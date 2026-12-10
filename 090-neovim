@@ -33,7 +33,7 @@ INIT status-done
 
 
 INIT status "Setup NeoVIM"
-INIT source-clone neovim https://github.com/neovim/neovim.git
+INIT source-clone --no-done neovim https://github.com/neovim/neovim.git
 INIT go-src neovim
 make distclean
 INIT status-done

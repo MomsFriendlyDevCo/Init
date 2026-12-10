@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/./common"
 INIT apt-install --lazy --header "Install Redis build dependencies" libsystemd-dev libssl-dev
 
 INIT status "Build Redis from source"
-INIT source-clone redis https://github.com/redis/redis.git
+INIT source-clone --no-done redis https://github.com/redis/redis.git
 INIT go-src redis
 make clean
 make distclean

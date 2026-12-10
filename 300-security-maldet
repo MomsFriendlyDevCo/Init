@@ -11,7 +11,7 @@ INIT apt-install --lazy --header "Install Marldet prerequisites" \
 	sed \
 
 
-INIT source-clone maldet 'https://github.com/rfxn/linux-malware-detect.git'
+INIT source-clone --no-done maldet 'https://github.com/rfxn/linux-malware-detect.git'
 INIT go-src maldet
 sudo ./install.sh
 INIT status-done

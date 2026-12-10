@@ -7,7 +7,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/./common"
 INIT apt-install --lazy --header "Install ZSH prerequisites" python2
 
 INIT status "Download + Build ZSH from source"
-INIT source-clone zsh https://github.com/zsh-users/zsh.git
+INIT source-clone --no-done zsh https://github.com/zsh-users/zsh.git
 INIT go-src zsh
 
 if [ -f Makefile ]; then
