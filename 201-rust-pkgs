@@ -22,6 +22,7 @@ CARGO_PKGS='
 	choose       # "cut" altenative
 	csvlens      # Interactive CSV viewer
 	drydock      # Analyise Git status across paths
+	domain-check # Domain availability checker
 	dns-doge     # "dig" alternative"
 	du-dust      # "du" alternative" with graphs ~ "dust [path]"
 	eza          # "ls" alternative with coloring
@@ -31,6 +32,7 @@ CARGO_PKGS='
 	git-delta    # Pretty formatting for Git diffs
 	hexyl        # "hexdump" alternative
 	hyperfine    # "time" alternative to benchmark CLI programs
+	intentrace   # "strace" alternative with coloring
 	jless        # Interactive JSON explorer  ~ "jless <file.json>"
 	jnv          # Interactive JQ JSON query UI
 	just         # "make" alternative with variable replacement, cd support and other features
