@@ -1,6 +1,6 @@
 #!/bin/bash
 # Interactively pick which Init scripts to run via a checkbox UI
-# Usage: ./pick [-n|--no-select] [--no-auto-glob] [globs...]
+# Usage: ./pick [-n|--no-select] [-q|--quiet] [-p|--pull] [--no-auto-glob] [globs...]
 #
 # Globs are matched against files in the Init base directory and default to '*'
 # Multiple expressions are OR'd together - any script matching at least one expression is listed
@@ -11,6 +11,8 @@
 # Keys: Space/Tab toggle, Ctrl+A select all, Ctrl+D select none, Ctrl+R invert, Enter run, Esc cancel
 #
 # -n, --no-select   Start with no scripts selected
+# -q, --quiet       Skip the UI and run all scripts matching the globs
+# -p, --pull        Run `git pull` on the Init repo before running any scripts
 # --no-auto-glob    Use expressions as-is, without wrapping plain text in `*...*`
 #
 # @example Pick from all scripts
@@ -24,12 +26,17 @@
 #
 # @example Pick from any script containing 'node' OR 'python'
 # ./pick node python
+#
+# @example Update the repo then run all node scripts without prompting
+# ./pick -pq node
 
 source "$(dirname "${BASH_SOURCE[0]}")/./common"
 
 # Argument processing {{{
 ARG_SELECT=1
 ARG_AUTO_GLOB=1
+ARG_QUIET=0
+ARG_PULL=0
 GLOBS=()
 while (( "$#" )); do
 	case "$1" in
@@ -37,9 +44,22 @@ while (( "$#" )); do
 			ARG_SELECT=0
 			shift
 			;;
+		-q|--quiet)
+			ARG_QUIET=1
+			shift
+			;;
+		-p|--pull)
+			ARG_PULL=1
+			shift
+			;;
 		--no-auto-glob)
 			ARG_AUTO_GLOB=0
 			shift
+			;;
+		-[nqp][nqp]*) # combined short flags e.g. `-pq`
+			FLAGS="${1#-}"
+			shift
+			set -- $(sed 's/./-& /g' <<< "$FLAGS") "$@"
 			;;
 		--) # end argument parsing
 			shift
@@ -64,12 +84,19 @@ if (( ARG_AUTO_GLOB )); then
 fi
 # }}}
 
+# Pull latest repo changes {{{
+if (( ARG_PULL )); then
+	INIT status "Pulling latest Init changes"
+	git -C "$INIT_HOME" pull || INIT panic "Failed to pull latest Init changes"
+fi
+# }}}
+
 # Ensure a recent enough FZF is available (distro packages are often too old for the options used here) {{{
 function fzf-capable {
 	echo 'x' | fzf --filter '' --multi --no-input --gutter ' ' --accept-nth 1 --bind 'load:select-all,enter:transform:true' >/dev/null 2>&1
 }
 
-if ! fzf-capable; then
+if (( ! ARG_QUIET )) && ! fzf-capable; then
 	INIT status "Installing latest FZF TUI chooser"
 	INIT run 090-fzf
 	cd "$INIT_HOME"
@@ -99,6 +126,11 @@ shopt -u nullglob
 
 mapfile -t SCRIPTS < <(printf '%s\n' "${SCRIPTS[@]}" | sort)
 # }}}
+
+if (( ARG_QUIET )); then
+	INIT run "${SCRIPTS[@]}"
+	exit 0
+fi
 
 # Build list lines (padded name + dimmed description) {{{
 declare -A DESCS
